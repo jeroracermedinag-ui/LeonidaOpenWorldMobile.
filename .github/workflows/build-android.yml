@@ -10,6 +10,7 @@ permissions:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+
     container:
       image: barichello/godot-ci:4.2.2
 
@@ -19,26 +20,33 @@ jobs:
 
       - name: Extract game project
         run: |
-          ZIP_FILE=$(find . -maxdepth 1 -iname '*.zip' -print -quit)
+          ZIP_FILE=$(find . -maxdepth 1 -iname "*.zip" -print -quit)
+
           if [ -z "$ZIP_FILE" ]; then
-            echo "No se encontró el ZIP del juego"
+            echo "Game ZIP not found"
             exit 1
           fi
+
           mkdir -p project
           unzip -q "$ZIP_FILE" -d project
+
           PROJECT_FILE=$(find project -name project.godot -print -quit)
+
           if [ -z "$PROJECT_FILE" ]; then
-            echo "No se encontró project.godot"
+            echo "project.godot not found"
             exit 1
           fi
+
           echo "PROJECT_DIR=$(dirname "$PROJECT_FILE")" >> "$GITHUB_ENV"
 
       - name: Import Godot project
-        run: godot --headless --path "$PROJECT_DIR" --editor --quit
+        run: |
+          godot --headless --editor --path "$PROJECT_DIR" --quit
 
       - name: Export Android APK
         run: |
           mkdir -p build
+
           godot --headless --path "$PROJECT_DIR" \
             --export-debug "Android" \
             "$GITHUB_WORKSPACE/build/LeonidaOpenWorldMobile.apk"
